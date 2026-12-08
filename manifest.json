@@ -1,0 +1,15 @@
+{
+  "name": "Meine Lern-App",
+  "short_name": "Lern-App",
+  "description": "Lokale Lern-App für eigene Schulunterlagen in vier Fächern",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2b6777",
+  "lang": "de",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
