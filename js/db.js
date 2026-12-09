@@ -31,8 +31,18 @@ function openDB() {
       if (!db.objectStoreNames.contains('syncedFiles')) db.createObjectStore('syncedFiles', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('realContentMeta')) db.createObjectStore('realContentMeta', { keyPath: 'id' });
     };
-    req.onsuccess = (e) => resolve(e.target.result);
+    req.onsuccess = (e) => {
+      const db = e.target.result;
+      // Falls in einem anderen Tab/Fenster eine neuere Version der App läuft,
+      // gibt diese Verbindung die Datenbank frei, statt das Upgrade dort blockieren zu lassen.
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      resolve(db);
+    };
     req.onerror = (e) => reject(e.target.error);
+    req.onblocked = () => {
+      // Eine ältere, noch offene Verbindung (z. B. ein weiterer Tab) blockiert das Upgrade.
+      console.warn('IndexedDB-Upgrade blockiert: bitte alle anderen Tabs/Fenster der Lern-App schliessen und neu laden.');
+    };
   });
   return dbPromise;
 }
