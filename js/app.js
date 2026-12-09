@@ -8,9 +8,10 @@ import { explainSimple, explainSimpler } from './explain.js';
 import { buildWeekPlan, estimateOnTrack } from './plan.js';
 import { downloadExport, downloadCsvSummary, importFromFile } from './exportImport.js';
 import { installDemoData, removeDemoData } from './demoData.js';
+import * as folderSync from './folderSync.js';
 
 const app = document.getElementById('app');
-let state = { subjects: [], settings: null, profile: null };
+let state = { subjects: [], settings: null, profile: null, notice: null };
 
 async function init() {
   state.settings = await getSettings();
@@ -23,6 +24,32 @@ async function init() {
   }
   window.addEventListener('hashchange', render);
   render();
+  runSilentFolderSync();
+}
+
+// Läuft beim Öffnen der App im Hintergrund: ist ein Material-Ordner verknüpft und
+// die Zugriffserlaubnis noch gültig (kein Klick nötig), werden neue/geänderte
+// Dateien automatisch importiert — ohne den Nutzer zu unterbrechen.
+async function runSilentFolderSync() {
+  try {
+    const link = await folderSync.getLink();
+    if (!link) return;
+    const result = await folderSync.scanFolder(state.subjects);
+    if (result.needsPermission) {
+      state.notice = 'Der verknüpfte Material-Ordner braucht erneut deine Erlaubnis — in den Einstellungen nachholen.';
+    } else if (result.imported || result.updated) {
+      const parts = [];
+      if (result.imported) parts.push(`${result.imported} neu`);
+      if (result.updated) parts.push(`${result.updated} aktualisiert`);
+      state.notice = `Material-Ordner synchronisiert: ${parts.join(', ')}.`;
+    }
+    if (result.unmappedFolders && result.unmappedFolders.length) {
+      state.notice = (state.notice ? state.notice + ' ' : '') + 'Es gibt neue Unterordner, die noch keinem Fach zugeordnet sind — siehe Einstellungen.';
+    }
+    if (state.notice) render();
+  } catch (err) {
+    console.error('Ordner-Sync fehlgeschlagen', err);
+  }
 }
 
 function applyFontSize() {
@@ -37,12 +64,20 @@ function route() {
 
 async function render() {
   const parts = route();
-  if (parts[0] === 'onboarding') return renderOnboarding();
-  if (parts[0] === 'fach' && parts[1]) return renderSubject(parts[1]);
-  if (parts[0] === 'lernen' && parts[1]) return renderLearning(parts[1]);
-  if (parts[0] === 'plan') return renderPlan();
-  if (parts[0] === 'einstellungen') return renderSettings();
-  return renderHome();
+  if (parts[0] === 'onboarding') await renderOnboarding();
+  else if (parts[0] === 'fach' && parts[1]) await renderSubject(parts[1]);
+  else if (parts[0] === 'lernen' && parts[1]) await renderLearning(parts[1]);
+  else if (parts[0] === 'plan') await renderPlan();
+  else if (parts[0] === 'einstellungen') await renderSettings();
+  else await renderHome();
+
+  if (state.notice) {
+    app.insertAdjacentHTML('afterbegin', `<div class="banner" id="app-notice">${escapeHtml(state.notice)} <button id="notice-close" aria-label="Schließen">✕</button></div>`);
+    document.getElementById('notice-close')?.addEventListener('click', () => {
+      document.getElementById('app-notice')?.remove();
+    });
+    state.notice = null;
+  }
 }
 
 function nav() {
@@ -362,6 +397,10 @@ async function renderSettings() {
   <section class="card">
     <h2>Datenschutz</h2>
     <p>Alle Daten werden lokal in diesem Browser gespeichert (IndexedDB). Es werden keine Unterlagen an externe Dienste gesendet, solange KI-Funktionen deaktiviert sind. Laufende Kosten: keine — die App benötigt kein Abo und keinen Server.</p>
+  </section>
+  <section class="card">
+    <h2>Material-Ordner verknüpfen</h2>
+    <div id="folder-sync-area">Lade…</div>
   </section>`;
 
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
@@ -395,6 +434,105 @@ async function renderSettings() {
   });
   document.getElementById('install-demo').addEventListener('click', async () => { await installDemoData(); alert('Demo-Daten eingerichtet.'); });
   document.getElementById('remove-demo').addEventListener('click', async () => { await removeDemoData(); alert('Demo-Daten entfernt.'); });
+
+  await renderFolderSyncArea();
+}
+
+async function renderFolderSyncArea() {
+  const area = document.getElementById('folder-sync-area');
+  if (!area) return;
+
+  if (!folderSync.isSupported()) {
+    area.innerHTML = `<p class="muted">Diese Funktion benötigt Chrome oder Edge auf dem Computer. Auf dem Handy oder in anderen Browsern bitte weiterhin über "Unterlagen" im jeweiligen Fach hochladen.</p>`;
+    return;
+  }
+
+  const link = await folderSync.getLink();
+  if (!link) {
+    area.innerHTML = `
+      <p>Verknüpfe einen Ordner auf deinem Computer (z. B. deinen Ordner "Schule"). Darin erwartet die App pro Fach einen Unterordner mit genau dem Namen des Fachs (siehe oben). Neue oder geänderte Dateien darin werden beim Öffnen der App automatisch importiert.</p>
+      <button id="link-folder" class="primary">Ordner verknüpfen</button>`;
+    document.getElementById('link-folder').addEventListener('click', async () => {
+      try {
+        await folderSync.linkFolder();
+        const result = await folderSync.scanFolder(state.subjects);
+        await reportSyncResult(result);
+      } catch (err) {
+        if (err?.name !== 'AbortError') console.error(err);
+      }
+      renderFolderSyncArea();
+    });
+    return;
+  }
+
+  const granted = await folderSync.hasSilentPermission(link.handle);
+  const lastSync = link.lastSync ? new Date(link.lastSync).toLocaleString('de-CH') : 'noch nie';
+  const unmapped = link.lastUnmapped || [];
+
+  area.innerHTML = `
+    <p>Verknüpfter Ordner: <strong>${escapeHtml(link.handle.name)}</strong> · Letzter Abgleich: ${lastSync}</p>
+    ${!granted ? '<p class="warning">⚠️ Zugriff wurde vom Browser zurückgesetzt (z. B. nach Neustart). Bitte erneut erlauben.</p>' : ''}
+    ${unmapped.length ? `
+      <div class="card" style="padding:0.75rem;">
+        <p><strong>Neue Unterordner ohne Fach-Zuordnung:</strong></p>
+        ${unmapped.map((name, i) => `
+          <label>"${escapeHtml(name)}" gehört zu:
+            <select data-unmapped="${escapeHtml(name)}">
+              <option value="">— auswählen —</option>
+              ${state.subjects.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+              <option value="__ignore__">Diesen Ordner ignorieren</option>
+            </select>
+          </label>`).join('')}
+        <button id="apply-mapping">Zuordnen & synchronisieren</button>
+      </div>` : ''}
+    <div class="row-actions">
+      ${!granted ? '<button id="grant-folder-access" class="primary">Zugriff erneut erlauben</button>' : '<button id="sync-folder-now" class="primary">Jetzt synchronisieren</button>'}
+      <button id="unlink-folder">Ordner trennen</button>
+    </div>`;
+
+  document.getElementById('sync-folder-now')?.addEventListener('click', async (e) => {
+    e.target.textContent = 'Synchronisiere…';
+    const result = await folderSync.scanFolder(state.subjects);
+    await reportSyncResult(result);
+    renderFolderSyncArea();
+  });
+  document.getElementById('grant-folder-access')?.addEventListener('click', async () => {
+    const ok = await folderSync.requestPermission(link.handle);
+    if (ok) {
+      const result = await folderSync.scanFolder(state.subjects);
+      await reportSyncResult(result);
+    } else {
+      alert('Zugriff wurde nicht erteilt.');
+    }
+    renderFolderSyncArea();
+  });
+  document.getElementById('unlink-folder')?.addEventListener('click', async () => {
+    if (confirm('Ordner-Verknüpfung wirklich entfernen? Bereits importierte Unterlagen bleiben erhalten.')) {
+      await folderSync.unlinkFolder();
+      renderFolderSyncArea();
+    }
+  });
+  document.getElementById('apply-mapping')?.addEventListener('click', async () => {
+    const selects = area.querySelectorAll('[data-unmapped]');
+    for (const sel of selects) {
+      if (sel.value) await folderSync.setMapping(sel.dataset.unmapped, sel.value);
+    }
+    const result = await folderSync.scanFolder(state.subjects);
+    await reportSyncResult(result);
+    renderFolderSyncArea();
+  });
+}
+
+async function reportSyncResult(result) {
+  if (!result) return;
+  const parts = [];
+  if (result.imported) parts.push(`${result.imported} neue Datei(en) importiert`);
+  if (result.updated) parts.push(`${result.updated} aktualisiert`);
+  if (!parts.length && !result.unmappedFolders?.length) parts.push('Keine neuen Dateien gefunden.');
+  if (result.unmappedFolders && result.unmappedFolders.length) {
+    parts.push(`${result.unmappedFolders.length} Unterordner brauchen noch eine Fach-Zuordnung (siehe oben).`);
+  }
+  alert(parts.join(' '));
 }
 
 function escapeHtml(s) {
