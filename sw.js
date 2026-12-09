@@ -1,5 +1,5 @@
 // sw.js — Offline-Nutzung bereits gespeicherter Inhalte. Cache-first für App-Dateien und externe Bibliotheken.
-const CACHE_NAME = 'lernapp-cache-v1';
+const CACHE_NAME = 'lernapp-cache-v2';
 const APP_FILES = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_FILES = [
   './css/style.css',
   './js/app.js',
   './js/db.js',
+  './js/folderSync.js',
   './js/materials.js',
   './js/cards.js',
   './js/srs.js',

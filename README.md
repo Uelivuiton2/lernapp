@@ -13,9 +13,9 @@ Läuft als Progressive Web App (PWA) im Browser — kein Abo, kein eigener Serve
 
 **Lokal auf dem PC — am einfachsten:**
 1. Doppelklick auf `start.bat` in diesem Ordner.
-2. Es öffnet sich automatisch der Browser mit der App (sucht selbständig nach Python oder Node.js, falls eines davon installiert ist).
-3. Falls das Fenster meldet, dass nichts gefunden wurde: entweder die kostenlose Chrome-Erweiterung „Web Server for Chrome“ installieren (Anleitung erscheint dann im Fenster), oder Python installieren und `start.bat` erneut öffnen.
-4. Im Browser über das Menü „App installieren“ wählen — die App erscheint dann wie ein eigenes Programm. Zum Beenden das `start.bat`-Fenster einfach schließen.
+2. Startet einen kleinen lokalen Server über PowerShell (bereits in jedem Windows enthalten, keine Installation nötig) und öffnet danach automatisch den Browser mit der App.
+3. Meldet der Browser „keine Verbindung möglich“: Seite neu laden (F5) — der Server braucht manchmal 1–2 Sekunden länger zum Starten.
+4. Im Browser über das Menü „App installieren“ wählen — die App erscheint dann wie ein eigenes Programm. Zum Beenden das Fenster „LernApp-Server“ einfach schließen.
 
 *(Hinweis: `index.html` funktioniert nicht per direktem Doppelklick, weil Service Worker eine `http://`-Adresse brauchen, kein `file://` — deshalb der kleine Server über `start.bat`.)*
 
@@ -27,6 +27,17 @@ Läuft als Progressive Web App (PWA) im Browser — kein Abo, kein eigener Serve
 5. Die von GitHub angezeigte Adresse (`https://DEINNAME.github.io/lernapp/`) auf PC und Smartphone öffnen und dort „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wählen.
 
 **Wichtig:** Die App speichert alle Daten **pro Gerät und Browser** lokal (IndexedDB). PC und Smartphone haben also jeweils einen eigenen Datenbestand. Um sie abzugleichen, nutze die Export-/Import-Funktion in den Einstellungen (siehe unten).
+
+## Material-Ordner automatisch einbinden
+
+Statt jede Datei einzeln über „Unterlagen hochladen“ auszuwählen, kann in den **Einstellungen** ein Ordner auf dem Computer (z. B. dein Ordner „Schule“) direkt mit der App verknüpft werden:
+
+1. Lege darin **einen Unterordner pro Fach** an, mit genau dem Namen, den das Fach in der App trägt (siehe Fachnamen in den Einstellungen).
+2. In den Einstellungen → „Material-Ordner verknüpfen“ → „Ordner verknüpfen“ → den Ordner „Schule“ auswählen.
+3. Ab sofort prüft die App bei jedem Öffnen automatisch, ob neue oder geänderte Dateien in den Fach-Unterordnern liegen, und importiert sie selbständig — ein zusätzlicher Klick auf „Jetzt synchronisieren“ in den Einstellungen funktioniert jederzeit auch manuell.
+4. Legst du einen neuen Unterordner an, dessen Name noch keinem Fach entspricht, fragt die App beim nächsten Sync einmalig nach, welchem Fach er zugeordnet werden soll (oder ob er ignoriert werden soll) — danach merkt sie sich das.
+
+**Einschränkungen:** Funktioniert nur in **Chrome oder Edge** auf dem Computer (File System Access API), nicht in Firefox, Safari oder auf dem Smartphone-Browser — dort weiterhin über den normalen Datei-Upload im jeweiligen Fach. Der Zugriff gilt nur lesend; es wird im Ordner selbst nichts verändert oder gelöscht. Nach einem Browser-Neustart kann der Zugriff zurückgesetzt werden — die App zeigt das dann an und fragt per Klick erneut danach. Jede automatisch importierte Datei durchläuft genau denselben Ablauf wie ein manueller Upload (inkl. „Kartenvorschläge erzeugen“ und OCR bei Scans) — nichts wird ungeprüft übernommen.
 
 ## Backup & Wiederherstellung
 
