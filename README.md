@@ -39,6 +39,17 @@ Statt jede Datei einzeln über „Unterlagen hochladen“ auszuwählen, kann in 
 
 **Einschränkungen:** Funktioniert nur in **Chrome oder Edge** auf dem Computer (File System Access API), nicht in Firefox, Safari oder auf dem Smartphone-Browser — dort weiterhin über den normalen Datei-Upload im jeweiligen Fach. Der Zugriff gilt nur lesend; es wird im Ordner selbst nichts verändert oder gelöscht. Nach einem Browser-Neustart kann der Zugriff zurückgesetzt werden — die App zeigt das dann an und fragt per Klick erneut danach. Jede automatisch importierte Datei durchläuft genau denselben Ablauf wie ein manueller Upload (inkl. „Kartenvorschläge erzeugen“ und OCR bei Scans) — nichts wird ungeprüft übernommen.
 
+## Startpaket mit echten Lernkarten
+
+Beim allerersten Öffnen der App (egal auf welchem Gerät — PC, Handy oder Tablet) benennt sie die vier Fächer automatisch auf **Bau, Buchhaltung, Immobilien Managment, Recht** und legt pro Kapitel des Kursmaterials ein Dokument mit bereits bestätigten Lernkarten an (direkt aus den Original-Präsentationen/PDFs erstellt). So kann sofort mit dem Lernen begonnen werden, ohne zuerst Dateien hochzuladen.
+
+- **Bau:** 5 Kapitel (Gebäudebewirtschaftung, Energieeffizienz, Renovationsablauf, Planungsstufen, Baukostenplan BKP)
+- **Immobilien Managment:** 8 Kapitel (Grundlagen, Bewirtschaftungsvertrag/Stammakten, Marketing, STWEG, Hauswartung, Mietvertrag, Beendigung Mietverhältnis, Objektübergabe)
+- **Recht:** 6 Blöcke (Rechtsgrundlagen, Obligationenrecht, Vertragsrecht, Mietrecht, Werkvertrag/Auftrag, Arbeitsrecht)
+- **Buchhaltung:** noch kein Rohmaterial im Ordner „Schule“ vorhanden — hier bleibt das Fach vorerst leer
+
+Das ist ein **Startpaket mit den wichtigsten Fakten je Kapitel**, keine vollständige Abdeckung des gesamten Stoffs (inkl. aller Übungsaufgaben und Prüfungsarchive). Weiteres Material kann jederzeit manuell hochgeladen oder — auf dem PC in Chrome/Edge — über den verknüpften Material-Ordner automatisch nachgezogen werden (siehe oben). Die Installation läuft nur einmal pro Gerät/Browser; sie überschreibt keine bereits vorhandenen eigenen Karten.
+
 ## Backup & Wiederherstellung
 
 - Einstellungen → „Vollständigen Export herunterladen (JSON)“ erstellt eine Datei mit allen Original-Unterlagen, Karten, Quellenangaben, Lernverlauf und Einstellungen.
