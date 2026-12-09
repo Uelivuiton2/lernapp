@@ -1,7 +1,7 @@
 // db.js — IndexedDB wrapper. Kein Build-Schritt nötig, läuft direkt im Browser.
 const DB_NAME = 'lernapp-db';
-const DB_VERSION = 2;
-const STORES = ['subjects', 'documents', 'cards', 'reviews', 'profile', 'settings', 'folderLink', 'syncedFiles'];
+const DB_VERSION = 3;
+const STORES = ['subjects', 'documents', 'cards', 'reviews', 'profile', 'settings', 'folderLink', 'syncedFiles', 'realContentMeta'];
 
 let dbPromise = null;
 
@@ -29,6 +29,7 @@ function openDB() {
       if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('folderLink')) db.createObjectStore('folderLink', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('syncedFiles')) db.createObjectStore('syncedFiles', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('realContentMeta')) db.createObjectStore('realContentMeta', { keyPath: 'id' });
     };
     req.onsuccess = (e) => resolve(e.target.result);
     req.onerror = (e) => reject(e.target.error);

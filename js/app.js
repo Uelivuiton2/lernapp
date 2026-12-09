@@ -9,6 +9,7 @@ import { buildWeekPlan, estimateOnTrack } from './plan.js';
 import { downloadExport, downloadCsvSummary, importFromFile } from './exportImport.js';
 import { installDemoData, removeDemoData } from './demoData.js';
 import * as folderSync from './folderSync.js';
+import { installRealContent } from './realContent.js';
 
 const app = document.getElementById('app');
 let state = { subjects: [], settings: null, profile: null, notice: null };
@@ -16,6 +17,7 @@ let state = { subjects: [], settings: null, profile: null, notice: null };
 async function init() {
   state.settings = await getSettings();
   state.subjects = await ensureSubjects();
+  await installRealContent(state.subjects);
   state.profile = await getProfile();
   applyFontSize();
 
