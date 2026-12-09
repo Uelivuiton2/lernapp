@@ -87,4 +87,17 @@ label { display: block; margin: 0.5rem 0; }
 
 .file-label { display: inline-block; }
 
+.banner {
+  background: #eef7f8;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.banner button { background: none; border: none; font-size: 1rem; padding: 0 0.3rem; min-height: auto; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
